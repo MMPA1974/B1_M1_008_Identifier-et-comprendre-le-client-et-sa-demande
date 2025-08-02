@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1_M1_008_Identifier et comprendre le client et sa demande</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827;
+            color: #d1d5db;
+        }
+        /* New Color Palette: Pink, Fuchsia, Purple */
+        .brand-pink { color: #ec4899; }
+        .brand-fuchsia { color: #d946ef; }
+        .brand-purple { color: #a855f7; }
+        .brand-violet { color: #8b5cf6; }
+        .brand-rose { color: #fb7185; }
+        
+        .bg-brand-pink { background-color: #ec4899; }
+        .bg-brand-fuchsia { background-color: #d946ef; }
+        .bg-brand-purple { background-color: #a855f7; }
+
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        
+        .quiz-option:hover { background-color: #374151; }
+        .tab-button { padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent; }
+        .tab-button.active { background-color: #ec4899; color: #ffffff; border-color: #ec4899; }
+        .tab-button:not(.active) { background-color: #1f2937; color: #d1d5db; border-color: #4b5563; }
+        
+        .course-content h3 { font-size: 1.875rem; font-weight: 700; color: #d946ef; margin-top: 2rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #4b5563; }
+        .course-content h4 { font-size: 1.5rem; font-weight: 600; color: #a855f7; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        .course-content p { margin-bottom: 1rem; line-height: 1.75; }
+        .course-content ul { list-style: none; padding-left: 1rem; margin-bottom: 1rem; }
+        .course-content li { margin-bottom: 0.75rem; position: relative; padding-left: 1.5rem; }
+        .course-content li::before { content: '✓'; position: absolute; left: 0; color: #ec4899; font-weight: bold; }
+        
+        .reflection-box { background-color: #1f2937; padding: 1rem; margin-top: 1.5rem; border-radius: 0.25rem; border-left: 4px solid #8b5cf6; }
+        .reflection-box p { margin: 0; }
+        
+        #fireworks-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; overflow: hidden; }
+        .firework { position: absolute; width: 5px; height: 5px; border-radius: 50%; opacity: 0; animation: firework-animation 3s forwards; }
+        @keyframes firework-animation { 0% { transform: translateY(100vh) scale(1); opacity: 1; } 100% { transform: translateY(-10vh) scale(0); opacity: 0; } }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.visible { opacity: 1; pointer-events: auto; }
+        .modal-content { background-color: #1f2937; padding: 2rem; border-radius: 1rem; max-width: 90%; width: 500px; position: relative; transform: scale(0.95); transition: transform 0.3s ease; }
+        .modal-overlay.visible .modal-content { transform: scale(1); }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; cursor: pointer; font-size: 1.5rem; line-height: 1; }
+    </style>
+</head>
+<body class="text-gray-300">
+    <div id="fireworks-container"></div>
+    <div id="modal-overlay" class="modal-overlay">
+        <div id="modal-content" class="modal-content">
+            <span id="modal-close" class="modal-close">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-black brand-pink mb-4">
+                <span class="block text-2xl font-semibold text-gray-400">B1_M1_008</span>
+                <span class="block mt-1 text-4xl">Identifier et comprendre le client et sa demande</span>
+            </h1>
+            <p class="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto">Un outil interactif pour mettre le client au cœur de votre stratégie.</p>
+        </header>
+
+        <div class="flex flex-wrap justify-center gap-4 mb-12">
+            <button id="tab-course" class="tab-button active">Documentation</button>
+            <button id="tab-infographic" class="tab-button">L'Infographie Interactive</button>
+            <button id="tab-casestudy" class="tab-button">Étude de Cas : Apple</button>
+            <button id="tab-glossary" class="tab-button">📚 Glossaire</button>
+        </div>
+
+        <main>
+            <div id="course-content" class="course-content bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10"></div>
+            <div id="casestudy-content" class="hidden course-content bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10"></div>
+            <div id="glossary-content" class="hidden course-content bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10"></div>
+            <div id="infographic-content" class="hidden space-y-16">
+                
+                <section id="segmentation" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-fuchsia mb-8 text-center">1. Dresser le Portrait-Robot du Client Idéal</h2>
+                    <p class="text-center text-gray-400 mb-8 max-w-2xl mx-auto">On ne parle pas à "tout le monde". Pour être efficace, il faut identifier des groupes de clients homogènes grâce à la segmentation.</p>
+                    <div class="chart-container h-80 md:h-96"><canvas id="segmentationChart"></canvas></div>
+                </section>
+
+                <section id="demande" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-purple mb-8 text-center">2. Décoder la Demande du Client</h2>
+                    <p class="text-center text-gray-400 mb-8 max-w-2xl mx-auto">Comprendre ce que veut le client est plus complexe qu'il n'y paraît. Il faut savoir lire entre les lignes.</p>
+                    <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4">
+                        <div class="text-center bg-gray-900 p-6 rounded-xl shadow-md w-full md:w-1/4"><p class="text-4xl mb-2">🤔</p><h3 class="font-bold text-lg text-pink-400">Besoin</h3><p class="text-sm text-gray-400 mt-1">Un sentiment de manque (ex: avoir faim).</p></div>
+                        <div class="text-4xl text-fuchsia-400 mx-4 transform rotate-90 md:rotate-0">→</div>
+                        <div class="text-center bg-gray-900 p-6 rounded-xl shadow-md w-full md:w-1/4"><p class="text-4xl mb-2">💡</p><h3 class="font-bold text-lg text-purple-400">Désir</h3><p class="text-sm text-gray-400 mt-1">La manière de combler le besoin (ex: une pizza).</p></div>
+                        <div class="text-4xl text-fuchsia-400 mx-4 transform rotate-90 md:rotate-0">→</div>
+                        <div class="text-center bg-gray-900 p-6 rounded-xl shadow-md w-full md:w-1/4"><p class="text-4xl mb-2">🛒</p><h3 class="font-bold text-lg text-violet-400">Demande</h3><p class="text-sm text-gray-400 mt-1">Le désir transformé en acte d'achat.</p></div>
+                    </div>
+                </section>
+
+                <section id="parcours" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-violet mb-8 text-center">3. Cartographier le Parcours Client</h2>
+                    <p class="text-center text-gray-400 mb-8 max-w-2xl mx-auto">La demande d'un client évolue tout au long de sa relation avec votre marque. Comprendre ce parcours est essentiel.</p>
+                    <div class="chart-container h-96"><canvas id="journeyChart"></canvas></div>
+                </section>
+
+                <section id="quiz" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-pink mb-8 text-center">Testez vos connaissances</h2>
+                    <div id="quiz-container" class="max-w-2xl mx-auto bg-gray-900 p-8 rounded-xl">
+                        <div id="question-container"><p id="question-text" class="text-xl font-semibold mb-6"></p><div id="options-container" class="space-y-4"></div></div>
+                        <div id="feedback-container" class="mt-6 text-center"><p id="feedback-text" class="text-lg"></p><p id="timer-text" class="text-red-400 font-bold text-2xl mt-2"></p></div>
+                        <div id="completion-container" class="hidden text-center"><p class="text-8xl">🥇</p><p class="text-2xl font-bold text-pink-400 mt-4">Félicitations ! Quiz terminé avec succès !</p><p class="mt-2 text-gray-400">Vous savez identifier et comprendre votre client.</p></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="text-center mt-16 border-t border-gray-700 pt-8">
+            <p class="font-bold brand-pink text-xl">L'Empathie comme Moteur de Croissance</p>
+            <p class="text-gray-400 max-w-2xl mx-auto mt-2">Une compréhension profonde du client est le plus sûr chemin vers l'innovation pertinente et la croissance durable.</p>
+        </footer>
+    </div>
+
+    <script>
+        const courseHTML = `
+            <h3>❤️ Introduction : Mettre le client au cœur de la stratégie</h3>
+            <p>La connaissance client n'est pas une simple discipline marketing, c'est le fondement de toute stratégie commerciale réussie. Avant de vendre quoi que ce soit, il faut répondre à deux questions fondamentales : <strong>Qui est notre client ?</strong> et <strong>Que veut-il vraiment ?</strong></p>
+            <h3>👤 Partie 1 : Dresser le Portrait-Robot du Client Idéal</h3>
+            <p>On ne parle pas à "tout le monde". Pour être efficace, il faut identifier des groupes de clients homogènes (la <strong>segmentation</strong>) et les personnifier avec des <strong>Buyer Personas</strong>.</p>
+            <h4>Les Critères de Segmentation</h4>
+            <ul>
+                <li><strong>Démographiques :</strong> Âge, sexe, revenus, profession...</li>
+                <li><strong>Géographiques :</strong> Pays, région, type d'habitat...</li>
+                <li><strong>Psychographiques :</strong> Style de vie, valeurs, centres d'intérêt...</li>
+                <li><strong>Comportementaux :</strong> Habitudes d'achat, fidélité à la marque...</li>
+            </ul>
+            <div class="reflection-box"><p class="font-bold text-violet-300 mb-2">🤔 À vous de jouer !</p><p class="text-sm text-gray-300">En utilisant ces critères, comment segmenteriez-vous les clients d'une marque de vêtements de sport ?</p></div>
+            <h3>🔍 Partie 2 : Décoder la Demande du Client</h3>
+            <p>Comprendre ce que veut le client est plus complexe qu'il n'y paraît.</p>
+            <ul>
+                <li><strong>Le Besoin :</strong> Un sentiment de manque (ex: avoir faim).</li>
+                <li><strong>Le Désir :</strong> La manière spécifique de combler ce besoin (ex: désirer une pizza).</li>
+                <li><strong>La Demande :</strong> Le désir qui se transforme en acte d'achat.</li>
+            </ul>
+            <h4>Le "Job to Be Done" (Le travail à faire) 🛠️</h4>
+            <p>Les clients n'achètent pas des produits, ils les "engagent" pour faire un "travail". On n'achète pas une perceuse, on achète la capacité de faire un trou dans un mur.</p>
+            <h3>🗺️ Partie 3 : Cartographier le Parcours Client</h3>
+            <p>La demande d'un client évolue tout au long de sa relation avec votre marque. Il est essentiel de cartographier ce parcours (la "Customer Journey").</p>
+            <ul>
+                <li><strong>Étape 1 : Prise de Conscience (Awareness) :</strong> Le client réalise qu'il a un problème.</li>
+                <li><strong>Étape 2 : Considération (Consideration) :</strong> Il compare les solutions possibles.</li>
+                <li><strong>Étape 3 : Décision (Decision) :</strong> Il compare les offres spécifiques.</li>
+                <li><strong>Étape 4 : Rétention/Fidélisation (Retention) :</strong> Il utilise le produit et a besoin de support.</li>
+                <li><strong>Étape 5 : Recommandation (Advocacy) :</strong> Il devient un ambassadeur de la marque.</li>
+            </ul>
+            <div class="reflection-box"><p class="font-bold text-violet-300 mb-2">🤔 À vous de jouer !</p><p class="text-sm text-gray-300">Pensez à votre dernier achat important. Pouvez-vous retracer les 5 étapes de votre parcours client ?</p></div>
+        `;
+        const caseStudyHTML = `
+            <h3>🏭 Étude de Cas : Apple et la Compréhension Client</h3>
+            <p>Apple est un maître dans l'art de comprendre et d'anticiper les besoins de ses clients, même ceux que les clients n'ont pas encore formulés.</p>
+            <h4>1. Positionnement et Identité</h4>
+            <p>L'identité d'Apple se caractérise par l'<strong>innovation</strong>, la <strong>qualité supérieure</strong> et la <strong>simplicité d'utilisation</strong>. Son positionnement est haut de gamme, avec un design minimaliste et une technologie de pointe. Toute communication et tout produit doivent respecter ces piliers.</p>
+            <h4>2. Les Personas d'Apple</h4>
+            <p>Plutôt que de segmenter par âge ou revenu, Apple segmente par état d'esprit. Leurs personas sont souvent des archétypes comme :</p>
+            <ul>
+                <li><strong>Le Créatif :</strong> Un professionnel (designer, musicien, vidéaste) qui a besoin d'outils puissants, fiables et intuitifs pour exprimer sa créativité. Le MacBook Pro est conçu pour lui.</li>
+                <li><strong>L'Explorateur Technophile :</strong> Toujours à la recherche de la dernière innovation, il veut le meilleur et le plus récent. L'iPhone Pro Max lui est destiné.</li>
+                <li><strong>L'Utilisateur Pragmatique :</strong> Il cherche une technologie qui "juste marche", simple, sécurisée et bien intégrée dans son quotidien. L'écosystème Apple (iPhone, iPad, Mac) est la réponse parfaite.</li>
+            </ul>
+            <h4>3. Le "Job to Be Done" de l'iPod</h4>
+            <p>Avant l'iPod, le besoin était "d'écouter de la musique en déplacement". Les solutions étaient les lecteurs CD portables (limités en nombre de chansons) et les premiers lecteurs MP3 (compliqués à utiliser). Le "job" que les clients essayaient de faire était "d'avoir toute ma bibliothèque musicale dans ma poche, simplement". Apple n'a pas inventé le lecteur MP3, mais a parfaitement répondu à ce "job" avec l'iPod et iTunes, en se concentrant sur la simplicité et l'expérience utilisateur.</p>
+            <h4>Conclusion du Cas</h4>
+            <p>Le succès d'Apple ne repose pas seulement sur la technologie, mais sur une compréhension profonde de ses cibles et de leurs aspirations. En se concentrant sur des personas clairs et le "job" à accomplir, Apple crée des produits qui ne répondent pas seulement à un besoin, mais qui génèrent un désir intense.</p>
+        `;
+        const glossaryHTML = `
+            <h3 class="brand-fuchsia !mt-0">📚 Glossaire</h3>
+            <h4>Segmentation</h4><p>Processus de découpage d'un marché en sous-ensembles homogènes de clients, selon divers critères.</p>
+            <h4>Buyer Persona</h4><p>Personnage fictif et détaillé qui représente un segment de clientèle cible.</p>
+            <h4>Positionnement</h4><p>La manière dont une entreprise souhaite être perçue par ses clients par rapport à ses concurrents.</p>
+            <h4>Cœur de Cible</h4><p>Le segment le plus important et le plus stratégique de la clientèle visée.</p>
+            <h4>Job to Be Done (JTBD)</h4><p>Théorie marketing qui postule que les clients "engagent" un produit pour accomplir une tâche ou un "travail" spécifique.</p>
+            <h4>Parcours Client (Customer Journey)</h4><p>Ensemble des étapes par lesquelles un client passe, de la prise de conscience d'un besoin à la fidélisation.</p>
+            <h4>Point de Contact</h4><p>Toute interaction entre un client et une marque (site web, publicité, service client, etc.).</p>
+        `;
+
+        document.getElementById('course-content').innerHTML = courseHTML;
+        document.getElementById('casestudy-content').innerHTML = caseStudyHTML;
+        document.getElementById('glossary-content').innerHTML = glossaryHTML;
+
+        const tabs = [
+            { btn: document.getElementById('tab-course'), content: document.getElementById('course-content') },
+            { btn: document.getElementById('tab-infographic'), content: document.getElementById('infographic-content') },
+            { btn: document.getElementById('tab-casestudy'), content: document.getElementById('casestudy-content') },
+            { btn: document.getElementById('tab-glossary'), content: document.getElementById('glossary-content') }
+        ];
+
+        tabs.forEach(tab => {
+            tab.btn.addEventListener('click', () => {
+                tabs.forEach(t => {
+                    t.content.classList.add('hidden');
+                    t.btn.classList.remove('active');
+                });
+                tab.content.classList.remove('hidden');
+                tab.btn.classList.add('active');
+            });
+        });
+
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+        
+        function showPillarInfo(title, emoji, text) {
+            modalBody.innerHTML = `<div class="text-center"><p class="text-5xl mb-4">${emoji}</p><h3 class="text-2xl font-bold brand-pink mb-4">${title}</h3><p class="text-gray-300">${text}</p></div>`;
+            modalOverlay.classList.add('visible');
+        }
+        
+        modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) { modalOverlay.classList.remove('visible'); } });
+        modalClose.addEventListener('click', () => { modalOverlay.classList.remove('visible'); });
+
+        const quizData = [
+            { question: "Laquelle de ces affirmations n'est PAS un critère de segmentation ?", options: ["Démographique", "Géographique", "Historique", "Comportemental"], correctAnswer: 2 },
+            { question: "Un 'Buyer Persona' est...", options: ["Un client réel", "Un personnage fictif représentant une cible", "Un concurrent", "Un archétype universel"], correctAnswer: 1 },
+            { question: "Selon la théorie du 'Job to Be Done', qu'est-ce qu'un client 'engage' pour faire un trou dans un mur ?", options: ["Un marteau", "Une perceuse", "Un service de bricolage", "La capacité de faire un trou"], correctAnswer: 3 },
+            { question: "Quelle est la première étape du parcours client ?", options: ["Décision", "Considération", "Prise de Conscience", "Recommandation"], correctAnswer: 2 },
+            { question: "Différencier les besoins du client et les besoins du projet est...", options: ["Inutile", "Essentiel pour proposer une solution adaptée", "Uniquement pour les gros budgets", "La dernière étape du projet"], correctAnswer: 1 },
+            { question: "Dans l'étude de cas, comment Apple segmente-t-il principalement ses clients ?", options: ["Par âge", "Par revenu", "Par état d'esprit (archétypes)", "Par pays"], correctAnswer: 2 },
+            { question: "La méthode SMART est utilisée pour définir...", options: ["Des personas", "Des objectifs clairs et mesurables", "Le parcours client", "Le budget"], correctAnswer: 1 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let timerInterval;
+        let isBlocked = false;
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackTextEl = document.getElementById('feedback-text');
+        const timerTextEl = document.getElementById('timer-text');
+        const questionContainerEl = document.getElementById('question-container');
+        const completionContainerEl = document.getElementById('completion-container');
+
+        function startFireworks() {
+            const container = document.getElementById('fireworks-container');
+            const colors = ['#ec4899', '#d946ef', '#a855f7', '#8b5cf6', '#fb7185'];
+            for (let i = 0; i < 100; i++) {
+                const firework = document.createElement('div');
+                firework.className = 'firework';
+                firework.style.left = Math.random() * 100 + 'vw';
+                firework.style.top = Math.random() * 100 + 'vh';
+                firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                firework.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                firework.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(firework);
+                setTimeout(() => firework.remove(), 4000);
+            }
+        }
+
+        function renderQuestion() {
+            feedbackTextEl.textContent = '';
+            timerTextEl.textContent = '';
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTextEl.textContent = `Question ${currentQuestionIndex + 1}: ${currentQuestion.question}`;
+            optionsContainerEl.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('w-full', 'text-left', 'p-4', 'rounded-lg', 'border', 'border-gray-600', 'quiz-option', 'transition-colors', 'duration-200');
+                button.onclick = () => checkAnswer(index);
+                optionsContainerEl.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (isBlocked) return;
+            const currentQuestion = quizData[currentQuestionIndex];
+            if (selectedIndex === currentQuestion.correctAnswer) {
+                feedbackTextEl.textContent = 'Bonne réponse !';
+                feedbackTextEl.classList.remove('text-red-400');
+                feedbackTextEl.classList.add('text-pink-400');
+                currentQuestionIndex++;
+                setTimeout(() => {
+                    if (currentQuestionIndex < quizData.length) {
+                        renderQuestion();
+                    } else {
+                        questionContainerEl.classList.add('hidden');
+                        completionContainerEl.classList.remove('hidden');
+                        startFireworks();
+                    }
+                }, 1000);
+            } else {
+                feedbackTextEl.textContent = 'Réponse incorrecte. Veuillez relire le document.';
+                feedbackTextEl.classList.remove('text-pink-400');
+                feedbackTextEl.classList.add('text-red-400');
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            isBlocked = true;
+            let timeLeft = 60;
+            optionsContainerEl.querySelectorAll('button').forEach(b => b.disabled = true);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerTextEl.textContent = `Veuillez patienter ${timeLeft}s...`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerTextEl.textContent = '';
+                    feedbackTextEl.textContent = 'Vous pouvez essayer à nouveau.';
+                    feedbackTextEl.classList.remove('text-red-400');
+                    feedbackTextEl.classList.add('text-gray-400');
+                    isBlocked = false;
+                    optionsContainerEl.querySelectorAll('button').forEach(b => b.disabled = false);
+                }
+            }, 1000);
+        }
+        
+        document.addEventListener('DOMContentLoaded', renderQuestion);
+
+        const chartJsTooltip = { plugins: { tooltip: { callbacks: { title: function(tooltipItems) { const item = tooltipItems[0]; let label = item.chart.data.labels[item.dataIndex]; if (Array.isArray(label)) { return label.join(" "); } return label; } } }, legend: { labels: { color: '#d1d5db', font: { family: 'Inter' } } } } };
+        
+        const segmentationData = {
+            labels: ['Comportemental', 'Psychographique', 'Démographique', 'Géographique'],
+            datasets: [{
+                label: 'Critères de Segmentation',
+                data: [40, 30, 20, 10],
+                backgroundColor: ['#ec4899', '#d946ef', '#a855f7', '#8b5cf6'],
+                borderColor: '#1f2937',
+                borderWidth: 2
+            }]
+        };
+        new Chart(document.getElementById('segmentationChart'), { type: 'polarArea', data: segmentationData, options: { ...chartJsTooltip, maintainAspectRatio: false, scales: { r: { grid: { color: 'rgba(255, 255, 255, 0.2)' }, ticks: { display: false } } }, plugins: { legend: { position: 'bottom' } } } });
+
+        const journeyData = {
+            labels: ["Conscience", "Considération", "Décision", "Rétention", "Recommandation"],
+            datasets: [{
+                label: 'Importance pour l\'entreprise',
+                data: [2, 4, 5, 8, 10],
+                backgroundColor: 'rgba(217, 70, 239, 0.3)',
+                borderColor: '#d946ef',
+                borderWidth: 2,
+                pointBackgroundColor: '#d946ef',
+                pointRadius: 5,
+                tension: 0.1
+            }]
+        };
+        new Chart(document.getElementById('journeyChart'), { type: 'line', data: journeyData, options: { ...chartJsTooltip, maintainAspectRatio: false, scales: { y: { display: false, beginAtZero: true }, x: { ticks: { color: '#d1d5db' }, grid: { display: false } } }, plugins: { legend: { display: false } } } });
+    </script>
+</body>
+</html>
